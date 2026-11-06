@@ -423,10 +423,11 @@ class Mnemosyne:
 
     def __init__(self, session_id: str = "default", db_path: Path = None, bank: str = None,
                  author_id: str = None, author_type: str = None,
-                 channel_id: str = None):
+                 channel_id: str = None, seed_config: bool = True):
         # Auto-seed config.yaml on first Mnemosyne init
         from mnemosyne.core.config import get_config
-        get_config()  # triggers _seed() if config.yaml doesn't exist
+        if seed_config:
+            get_config()  # triggers _seed() if config.yaml doesn't exist
 
         self.session_id = session_id
         self.bank = bank or "default"
@@ -457,7 +458,7 @@ class Mnemosyne:
         self.beam = BeamMemory(session_id=session_id, db_path=self.db_path,
                                author_id=author_id, author_type=author_type,
                                channel_id=channel_id,
-                               event_emitter=self._stream_emit)
+                               event_emitter=self._stream_emit, seed_config=seed_config)
         self.init_result = self.beam.init_result
         # ``self.conn`` remains the core module cache. _get_connection
         # coordinates it with BEAM, preserving core connection identity while
